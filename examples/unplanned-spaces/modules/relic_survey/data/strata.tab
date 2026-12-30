@@ -1,0 +1,6 @@
+key	name	tool	seconds	delicate	sound	effect
+s	s	s	f	b	s	s
+sand	drift sand	shovel	1	0	sound/item_surveypad_lp.snd	clienteffect/survey_sample_mineral.cef
+gravel	packed gravel	pick	1.5	0	sound/item_surveypad_lp.snd	clienteffect/survey_sample_mineral.cef
+ash	ash and charcoal	trowel	1	0	sound/item_surveypad_lp.snd	clienteffect/survey_sample_mineral.cef
+floor	the floor of an old room	brush	2	1	sound/item_surveypad_lp.snd	clienteffect/survey_tool_mineral.cef

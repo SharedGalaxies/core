@@ -1,0 +1,5 @@
+key	name	era	pieces	template	sound
+s	s	s	i	s	s
+idol	a harvest idol	First Settlement	2	object/tangible/loot/misc/shared_artifact_rare_s01.iff	sound/ui_quest_complete.snd
+datapad	a prospector's datapad	Mining Rush	2	object/tangible/loot/misc/shared_damaged_datapad.iff	sound/ui_quest_complete.snd
+ledger	a caravan ledger	Trade Road	3	object/tangible/loot/misc/shared_ledger_s01.iff	sound/ui_quest_complete.snd

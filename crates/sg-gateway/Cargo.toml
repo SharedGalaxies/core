@@ -1,0 +1,21 @@
+[package]
+name = "sg-gateway"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+futures-util.workspace = true
+prost.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sg-collision = { path = "../sg-collision" }
+sg-modules = { path = "../sg-modules" }
+sg-proto = { path = "../sg-proto" }
+sg-runner = { path = "../sg-runner" }
+sg-script = { path = "../sg-script" }
+sg-space = { path = "../sg-space" }
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true

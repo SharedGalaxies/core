@@ -1,0 +1,154 @@
+# What a node adds to its own `shared-core.toml` so that creators can make Spaces with these scenes and
+# modules on the website. Paths are relative to that file. Such a node also needs `[platform]`: see
+# docs/platform-runbook.md.
+
+# Effects and sounds that the scripts play and that are not on the starter list of the pack. Clients are
+# shown nothing that no list has.
+[[asset_packs]]
+id = "sg.shared.assets.classic_base.v1"
+files = [
+    "clienteffect/fishing_splash.cef",
+    "sound/item_bell_ring.snd",
+    "sound/item_fishing_cast.snd",
+    "sound/ui_quest_complete.snd",
+]
+
+[[modules]]
+id = "sg.server.script.kit.v1"
+path = "../../modules/kit"
+
+[[modules]]
+id = "sg.server.script.relic_survey.v1"
+path = "modules/relic_survey"
+
+[[modules]]
+id = "sg.server.script.angling_derby.v1"
+path = "modules/angling_derby"
+
+[[modules]]
+id = "restoration.server.script.angling.v1"
+path = "modules/restoration_angling"
+
+[hosting]
+
+[[hosting.scenes]]
+id = "dig_site"
+name = "Dig site"
+blurb = "Three trenches in a field, a field lab with a sorting table, and a site office that keeps the catalogue."
+scene_path = "scenes/dig_site/scene.toml"
+max_visitors = 24
+# The trenches of the scene run a script of this module, so the scene cannot do without it. A creator
+# still picks the module to set its options.
+uses = ["sg.server.script.relic_survey.v1"]
+scripts = [{ name = "site_office", path = "scripts/site_office" }]
+
+[[hosting.scenes]]
+id = "derby_pond"
+name = "Derby pond"
+blurb = "A pond with shallows and deeps, and a warden with rules of their own."
+scene_path = "scenes/derby_pond/scene.toml"
+max_visitors = 32
+scripts = [{ name = "warden", path = "scripts/warden" }]
+# What a galaxy tells of its players, from those that do.
+uses_optional = ["sg.server.capability.events.v1"]
+# The warden's rules need a galaxy that plays doubles. Players of the others can watch.
+spectators = ["sg.shared.capability.spatial.v1"]
+
+# The warden is asked before a galaxy's own fishing, and has the last word. Modules that a creator did
+# not pick have no say.
+[hosting.scenes.decisions]
+"visitor.command" = ["warden", "restoration.server.script.angling.v1"]
+"galaxy/fishing.bite" = ["warden", "restoration.server.script.angling.v1"]
+
+[[hosting.modules]]
+id = "sg.server.script.relic_survey.v1"
+name = "Relic survey"
+blurb = "Dig up the pieces of a relic together, layer by layer, and catalogue it. It brings its own trenches to a scene that has none."
+
+[[hosting.modules.options]]
+key = "site_name"
+label = "Name of the site"
+kind = "text"
+max_chars = 40
+
+[[hosting.modules.options]]
+key = "relics"
+label = "Relics in a survey"
+kind = "number"
+min = 1
+max = 3
+step = 1
+
+[[hosting.modules.options]]
+key = "dig_seconds"
+label = "Seconds to clear the loosest layer"
+kind = "number"
+min = 1
+max = 60
+step = 1
+
+[[hosting.modules.options]]
+key = "brace_from_layer"
+label = "Layer from which somebody has to brace the wall (5 for never)"
+kind = "number"
+min = 1
+max = 5
+step = 1
+
+[[hosting.modules.options]]
+key = "label_seconds"
+label = "Seconds to write a catalogue entry"
+kind = "number"
+min = 10
+max = 300
+step = 1
+
+[[hosting.modules.options]]
+key = "rest_seconds"
+label = "Seconds between surveys"
+kind = "number"
+min = 5
+max = 3600
+step = 1
+
+[[hosting.modules]]
+id = "sg.server.script.angling_derby.v1"
+name = "Angling derby"
+blurb = "Heats at a pond: whoever lands the most weight wins. It counts what any galaxy's own fishing lands, and lends rods to everyone else."
+
+[[hosting.modules.options]]
+key = "derby_name"
+label = "Name of the derby"
+kind = "text"
+max_chars = 40
+
+[[hosting.modules.options]]
+key = "gather_seconds"
+label = "Seconds to wait for more anglers"
+kind = "number"
+min = 1
+max = 600
+step = 1
+
+[[hosting.modules.options]]
+key = "heat_seconds"
+label = "Seconds in a heat"
+kind = "number"
+min = 5
+max = 3600
+step = 1
+
+[[hosting.modules.options]]
+key = "bite_seconds"
+label = "Seconds until something bites on a rod from the rack"
+kind = "number"
+min = 1
+max = 120
+step = 1
+
+# A module of one galaxy is suggested for its players alone, so that everyone else can still come.
+# `optional = false` would suggest it as something that every visitor's galaxy has to have.
+[[hosting.modules]]
+id = "restoration.server.script.angling.v1"
+name = "Restoration's own fishing"
+blurb = "Players of SWG Restoration fish as they do at home. Everyone else takes a rod from the rack."

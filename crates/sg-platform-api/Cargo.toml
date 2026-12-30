@@ -1,0 +1,24 @@
+[package]
+name = "sg-platform-api"
+version.workspace = true
+edition.workspace = true
+
+[features]
+# The HTTP client Origin Adapters and Shared Core nodes call the Platform with.
+client = ["dep:reqwest"]
+
+[dependencies]
+base64.workspace = true
+ed25519-dalek.workspace = true
+reqwest = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sg-modules = { path = "../sg-modules" }
+sg-proto = { path = "../sg-proto" }
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# Turns the client on for this crate's own tests.
+sg-platform-api = { path = ".", features = ["client"] }
+tokio.workspace = true

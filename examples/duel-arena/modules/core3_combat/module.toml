@@ -1,0 +1,14 @@
+# What a Core3 galaxy brings to a fight: health, action and mind, each of which an ability can hurt
+# and each of which it can cost. The numbers come from the galaxy's live table.
+#
+# What it expects of the galaxy's server:
+#   ham.sheet                -> { health, action, mind }, the maximum of each pool
+#   ham.restore              fills the double up again
+#   TABLE                    a row for each ability, with damage, pool, health_cost, action_cost,
+#                            mind_cost, range, speed, animation and effect
+id = "core3.server.script.combat.v1"
+origin_bound = true
+
+[[attach]]
+script = "combat.luau"
+to = "space"

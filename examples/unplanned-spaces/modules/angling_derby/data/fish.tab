@@ -1,0 +1,6 @@
+key	name	zone	least	most	kilos_per_metre	rarity
+s	s	s	f	f	f	s
+mudskip	mudskipper	shallows	0.2	0.5	2	common
+reedfin	reedfin	shallows	0.4	0.9	3	common
+glasseel	glass eel	deeps	0.8	1.6	2.5	common
+grouper	whiskered grouper	deeps	1.2	2	6	rare

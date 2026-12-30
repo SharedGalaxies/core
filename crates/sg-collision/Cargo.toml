@@ -1,0 +1,17 @@
+[package]
+name = "sg-collision"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bytes.workspace = true
+clap.workspace = true
+crc32fast.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[[bin]]
+name = "sg-collision-compile"
+path = "src/bin/sg_collision_compile.rs"

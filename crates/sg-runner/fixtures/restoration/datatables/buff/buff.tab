@@ -1,0 +1,9 @@
+NAME	GROUP1	ICON	DURATION	EFFECT1_PARAM	EFFECT1_VALUE	EFFECT2_PARAM	EFFECT2_VALUE	STATE	PARTICLE	STANCE_PARTICLE	DEBUFF	AUDIENCE
+s	s[none]	s	f[0]	s	f	s	f	e(STATE_DAZZLED=5,STATE_NONE=-1)[STATE_NONE]	s	s	b[0]	e(self=0,group=1)[group]
+ember_ward	ward	buffs.ember_ward	2	ember_ward							0
+dazzled		command.dazzle	-1	aim_penalty	35	dodge_penalty	12.5	STATE_DAZZLED	appearance/pt_dazzled.prt		1	self
+quickStep	stride	command.quickStep	45	pace	3			STATE_NONE	clienteffect/quick_step.cef,none	appearance/pt_dust.prt	0	group
+QUICKstep	stride	command.quickStep	50	pace	4			STATE_NONE	clienteffect/quick_step.cef		0	group
+festival_lantern_keeper_blessing_of_the_seven_lowland_harbours_9			600	cheer	1						0
+lantern_echo_1|lantern_glow_1			30								0
+bare_minimum

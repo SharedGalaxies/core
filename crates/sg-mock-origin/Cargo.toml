@@ -1,0 +1,19 @@
+[package]
+name = "sg-mock-origin"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum = { workspace = true, features = ["form"] }
+base64.workspace = true
+ed25519-dalek.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sg-platform-api = { path = "../sg-platform-api", features = ["client"] }
+sg-proto = { path = "../sg-proto" }
+sha2.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+reqwest.workspace = true

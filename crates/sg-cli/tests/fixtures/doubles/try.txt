@@ -1,0 +1,19 @@
+# What the third Space expects of a galaxy, with the galaxy played by hand. Run it with
+#   shared-core space try shared-core.toml doubles --script try.txt
+
+enter ana from yourgalaxy
+expect asked for the row
+reply ana {"max_damage": 100}
+expect the galaxy answers
+fail ana there is no such operation
+expect the galaxy says no
+
+command ana shoot #ranged
+expect blocks it by a rule
+command ana dance
+expect may go ahead
+trigger ana test.trigger
+expect may not go ahead
+
+enter bo from another_galaxy without sg.server.capability.double_hooks.v1
+expect watch

@@ -1,0 +1,6 @@
+kind	text
+s	s
+place	Note {place} is the {name}.
+count	The {name} is heard {times}.
+after	Right after the {before} comes the {name}, at least once.
+ends	The tune does not end with the {other}.

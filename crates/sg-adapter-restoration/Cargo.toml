@@ -1,0 +1,22 @@
+[package]
+name = "sg-adapter-restoration"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+futures-util.workspace = true
+serde_json.workspace = true
+sg-adapter-common = { path = "../sg-adapter-common" }
+sg-assets = { path = "../sg-assets" }
+sg-collision = { path = "../sg-collision" }
+sg-modules = { path = "../sg-modules" }
+sg-proto = { path = "../sg-proto" }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+sg-gateway = { path = "../sg-gateway" }
+sg-script = { path = "../sg-script" }
+sg-space = { path = "../sg-space" }
+toml.workspace = true

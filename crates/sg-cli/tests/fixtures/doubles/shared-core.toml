@@ -1,0 +1,30 @@
+# A node of your own to test the galaxy against, one step at a time. Paths are relative to this file.
+#   shared-core config check shared-core.toml     says what your galaxy needs for each Space
+#   shared-core serve --config shared-core.toml   runs them on this machine
+
+bind = "127.0.0.1:7700"
+node_audience = "integration-test"
+
+# Your galaxy's public key, from `shared-core keygen`. On this node it signs both kinds of token.
+[scoped_issuer_public_keys]
+yourgalaxy = ["PUT YOUR PUBLIC KEY HERE"]
+
+# Step 1: walking, speech, emotes and windows. Every adapter supports this much.
+[[spaces]]
+space_id = "first-visit"
+builtin_fixture = "classic-cantina"
+
+# Step 2: objects and scripts.
+[[spaces]]
+space_id = "objects"
+builtin_fixture = "classic-cantina"
+uses = ["sg.shared.capability.scene.v1"]
+scripts = [{ name = "greeter", path = "scripts/greeter" }]
+
+# Step 3: commands, triggers, tables and calls on doubles. Whoever lacks them can watch.
+[[spaces]]
+space_id = "doubles"
+builtin_fixture = "classic-cantina"
+uses = ["sg.server.capability.double_hooks.v1", "sg.shared.capability.gameplay_display.v1"]
+spectators = ["sg.shared.capability.spatial.v1"]
+scripts = [{ name = "probe", path = "scripts/probe" }]

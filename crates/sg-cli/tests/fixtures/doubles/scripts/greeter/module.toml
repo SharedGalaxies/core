@@ -1,0 +1,5 @@
+id = "greeter"
+
+[[attach]]
+script = "greeter.luau"
+to = "space"

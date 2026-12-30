@@ -1,0 +1,17 @@
+[package]
+name = "sg-adapter-swg-source"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+sg-adapter-common = { path = "../sg-adapter-common" }
+sg-adapter-restoration = { path = "../sg-adapter-restoration" }
+sg-modules = { path = "../sg-modules" }
+sg-proto = { path = "../sg-proto" }
+tokio.workspace = true
+
+[dev-dependencies]
+sg-collision = { path = "../sg-collision" }
+sg-gateway = { path = "../sg-gateway" }
+sg-space = { path = "../sg-space" }

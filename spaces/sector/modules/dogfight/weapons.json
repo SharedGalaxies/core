@@ -1,0 +1,17 @@
+{
+  "default": {
+    "kind": "laser", "damage": 20, "speed": 600, "range": 600, "cooldown": 0.3, "pierces": false
+  },
+  "by_part_of_name": [
+    {
+      "part": "missile", "kind": "ordnance",
+      "damage": 90, "speed": 350, "range": 1200, "cooldown": 6
+    },
+    {
+      "part": "launcher", "kind": "ordnance",
+      "damage": 90, "speed": 400, "range": 1200, "cooldown": 6
+    },
+    { "part": "ion", "kind": "ion", "damage": 30, "cooldown": 0.5 },
+    { "part": "disruptor", "kind": "laser", "damage": 26, "cooldown": 0.45 }
+  ]
+}

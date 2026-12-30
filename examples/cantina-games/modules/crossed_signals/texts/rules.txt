@@ -1,0 +1,11 @@
+The jukebox picks up a coded tune. Play it on the band's instruments, in the right order, before it fades.
+
+Everyone gets a window with a part of the tune and one more hint. Nobody knows all of it, so talk to each other. Use the jukebox to see your part again.
+
+To play a note, use an instrument. Nobody can play two notes in a row. After a wrong note, start again from the first one. After too many, the signal is lost.
+
+With three players or more, one of you is an informer, who knows the whole tune and wants it to fail. When the tune is over, everyone says who they think it was.
+
+Points: 2 for everyone in the crew if the tune works, 1 for whoever names the informer. The informer gets 3 if it fails and 1 if it works, but nothing if found out.
+
+If you leave, somebody else gets your part of the tune. Points are for this visit only.

@@ -1,0 +1,51 @@
+# A pond for an angling derby. The ground falls away to a basin, which the water fills.
+
+scene = "unplanned/derby_pond"
+files = ["../../client"]
+pack = "sg.shared.assets.classic_base.v1"
+
+[world]
+terrain = "terrain/example_field.trn"
+time = "17:10"
+
+[ground]
+heights = "pond.sgground"       # made from samples.txt with `shared-core scene ground`
+area = [-60, -60, 60, 60]
+water = 4
+max_slope = 50
+
+# The middle of the pond, on the water. `data` tells the derby how far the water reaches from here,
+# and from where on it is deep.
+[[object]]
+id = "derby_buoy"
+template = "object/tangible/fishing/shared_marker.iff"
+name = "Derby buoy"
+at = [20, 4, 15]
+data = { shore = 21, deep = 9 }
+
+[[object]]
+id = "derby_scales"
+template = "object/tangible/crafting/station/shared_food_station.iff"
+name = "Weigh-in scales"
+use_label = "Step up to the scales"
+at = [-6, 6]
+solid = { size = [2, 2], height = 2 }
+
+[[object]]
+id = "derby_rods"
+template = "object/tangible/furniture/cheap/shared_armoire_s01.iff"
+name = "Rod rack"
+use_label = "Take a rod"
+at = [-4, 18]
+solid = { size = [2, 1], height = 2 }
+
+[[object]]
+id = "warden_bell"
+template = "object/tangible/instrument/shared_bandfill.iff"
+name = "Warden's bell"
+use_label = "Ring the bell"
+at = [-8, 12]
+
+[[spawn]]
+at = [-10, 10]
+yaw = 90

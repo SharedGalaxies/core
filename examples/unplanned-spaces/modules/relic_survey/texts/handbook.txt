@@ -1,0 +1,16 @@
+A relic lies in pieces under the trenches. Find the pieces, bring them to the sorting table, and put the relic back together.
+
+Scan a trench to learn how deep the next piece lies. Dig down to it layer by layer. Each layer takes its own tool:
+
+  drift sand: the shovel
+  packed gravel: the pick
+  ash and charcoal: the trowel
+  the floor of an old room: the brush, sitting down
+
+The wrong tool gets nowhere, and chips what lies under it.
+
+Deep in a trench, the wall comes down unless somebody else braces it. Whoever braces has to stay at the trench until the layer is done.
+
+You carry one piece at a time, and work in one trench at a time. Lay it out on the sorting table. Whoever lays out the last piece of a relic writes its label for the catalogue.
+
+What you find here stays here.

@@ -1,0 +1,6 @@
+# A duel that is not about hurting anyone: a relic wants to be held, and does not make it easy.
+id = "sg.server.script.relic_duel.v1"
+
+[[attach]]
+script = "relic.luau"
+to = "space"

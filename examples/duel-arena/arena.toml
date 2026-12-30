@@ -1,0 +1,62 @@
+# One room with four sets of rules. The entries differ in what they use, and in nothing else.
+#
+#     shared-core serve --config examples/duel-arena/arena.toml
+
+bind = "127.0.0.1:7700"
+issuer_public_keys = ["<BASE64_PUBLIC_KEY>"]    # as `shared-core keygen` prints it
+
+[[modules]]
+id = "sg.server.script.duel_arena.v1"
+path = "modules/duel_arena"
+
+[[modules]]
+id = "sg.server.script.native_duel.v1"
+path = "modules/native_duel"
+
+[[modules]]
+id = "restoration.server.script.combat.v1"
+path = "modules/restoration_combat"
+
+[[modules]]
+id = "core3.server.script.combat.v1"
+path = "modules/core3_combat"
+
+[[modules]]
+id = "sg.server.script.lightning_duel.v1"
+path = "modules/lightning_duel"
+
+[[modules]]
+id = "sg.server.script.relic_duel.v1"
+path = "modules/relic_duel"
+
+# Everyone's own abilities, whichever galaxy they come from.
+[[spaces]]
+space_id = "duel-native"
+builtin_fixture = "classic-cantina"
+uses = ["sg.server.script.native_duel.v1"]
+spectators = ["sg.shared.capability.scene.v1", "sg.shared.capability.gameplay_display.v1"]
+
+# Force lightning for all.
+[[spaces]]
+space_id = "duel-lightning"
+builtin_fixture = "classic-cantina"
+uses = ["sg.server.script.lightning_duel.v1"]
+spectators = ["sg.shared.capability.scene.v1", "sg.shared.capability.gameplay_display.v1"]
+
+# Hold the relic.
+[[spaces]]
+space_id = "duel-relic"
+builtin_fixture = "classic-cantina"
+uses = ["sg.server.script.relic_duel.v1"]
+spectators = ["sg.shared.capability.scene.v1", "sg.shared.capability.gameplay_display.v1"]
+
+# Force lightning as this house plays it.
+[[spaces]]
+space_id = "duel-house-rules"
+builtin_fixture = "classic-cantina"
+uses = ["sg.server.script.lightning_duel.v1"]
+spectators = ["sg.shared.capability.scene.v1", "sg.shared.capability.gameplay_display.v1"]
+
+[[spaces.scripts]]
+name = "house_rules"
+path = "scripts/house_rules"

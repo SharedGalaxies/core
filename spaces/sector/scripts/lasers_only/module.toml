@@ -1,0 +1,6 @@
+id = "lasers_only"
+decides = ["sg.server.script.dogfight.v1/weapon", "sg.server.script.dogfight.v1/ship"]
+
+[[attach]]
+script = "lasers_only.luau"
+to = "space"

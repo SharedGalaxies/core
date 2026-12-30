@@ -1,0 +1,29 @@
+# Two players of the galaxy spar, and somebody from elsewhere looks on. The lines after a command stand
+# in for the galaxy's server. Run it with
+#   shared-core space try shared-core.toml sparring-ring --script try.txt
+
+enter ana from yourgalaxy
+enter bo from yourgalaxy
+enter cy from another_galaxy
+
+command ana shoot #ranged at bo
+expect Blades only.
+command ana slash #melee at cy {"weapon": "vibroblade"}
+expect Pick a sparring partner
+
+# The module looks the weapon up, and the server answers with its row.
+command ana slash #melee at bo {"weapon": "vibroblade"}
+reply ana {"max_damage": 420}
+command ana slash #melee at bo {"weapon": "vibroblade"}
+fail ana no such row
+expect Nobody can say
+
+trigger bo sparring.knockdown {"by": "ana"}
+expect You keep your feet.
+
+# The blow that wins, after which the server makes both whole again.
+command ana slash #melee at bo {"weapon": "vibroblade"}
+reply ana {"max_damage": 600}
+expect wins the bout
+reply ana {}
+reply bo {}

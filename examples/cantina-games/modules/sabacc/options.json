@@ -1,0 +1,8 @@
+{
+  "table_name": "Sabacc table",
+  "starting_chips": 100,
+  "ante": 5,
+  "rounds": 3,
+  "turn_seconds": 30,
+  "deal_seconds": 10
+}

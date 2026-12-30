@@ -1,0 +1,5 @@
+id = "sg.server.script.sabacc.v1"
+
+[[attach]]
+script = "house.luau"
+to = "space"

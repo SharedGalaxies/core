@@ -1,0 +1,6 @@
+id = "house_rules"
+decides = ["sg.server.script.lightning_duel.v1/hit"]
+
+[[attach]]
+script = "house_rules.luau"
+to = "space"

@@ -1,0 +1,12 @@
+{
+  "name": "Duel Terminal",
+  "announce": "everyone",
+  "invitation_seconds": 30,
+  "gather_seconds": 60,
+  "countdown_seconds": 5,
+  "time_limit_seconds": 180,
+  "leave_ring_seconds": 5,
+  "ring_radius": 3.5,
+  "ring": { "cell": 2, "x": 6, "z": 1.5 },
+  "terminal": { "cell": 2, "x": 1.5, "z": 2, "yaw": 3.14 }
+}

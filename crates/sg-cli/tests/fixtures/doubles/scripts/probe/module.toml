@@ -1,0 +1,6 @@
+id = "probe"
+decides = ["visitor.command", "galaxy/test.trigger"]
+
+[[attach]]
+script = "probe.luau"
+to = "space"

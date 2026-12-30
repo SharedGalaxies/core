@@ -1,0 +1,6 @@
+key	name	template	sound	cell	x	z	yaw
+s	s	s	s	i[2]	f	f	f
+kloo_horn	kloo horn	object/tangible/instrument/shared_kloo_horn.iff	sound/pmusic_song1_khorn_flourish1.snd	2	-9	0.8	1.57
+mandoviol	mandoviol	object/tangible/instrument/shared_mandoviol.iff	sound/pmusic_song1_mandoviol_flourish1.snd	2	-2.8	2.6	3.14
+slitherhorn	slitherhorn	object/tangible/instrument/shared_slitherhorn.iff	sound/pmusic_song1_shorn_flourish1.snd	2	2.6	2.6	3.14
+nalargon	nalargon	object/tangible/instrument/shared_nalargon.iff	sound/pmusic_song1_nalargon_flourish1.snd	2	9	0.8	-1.57

@@ -1,0 +1,7 @@
+id = "sg.server.script.angling_derby.v1"
+# Shown to the visitors who have it. The derby is the same without.
+uses_optional = ["sg.shared.capability.gameplay_display.v1"]
+
+[[attach]]
+script = "derby.luau"
+to = "space"

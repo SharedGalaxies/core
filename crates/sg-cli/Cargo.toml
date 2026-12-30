@@ -1,0 +1,40 @@
+[package]
+name = "sg-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+clap.workspace = true
+ed25519-dalek.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sg-assets = { path = "../sg-assets" }
+sg-collision = { path = "../sg-collision" }
+sg-gateway = { path = "../sg-gateway" }
+sg-modules = { path = "../sg-modules" }
+sg-platform-api = { path = "../sg-platform-api", features = ["client"] }
+sg-proto = { path = "../sg-proto" }
+sg-runner = { path = "../sg-runner" }
+sg-script = { path = "../sg-script" }
+sg-space = { path = "../sg-space" }
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+sg-adapter-common = { path = "../sg-adapter-common" }
+sg-adapter-restoration = { path = "../sg-adapter-restoration" }
+sg-adapter-swg-source = { path = "../sg-adapter-swg-source" }
+sg-platform = { path = "../sg-platform" }
+tokio-tungstenite.workspace = true
+
+[[bin]]
+name = "shared-core"
+path = "src/main.rs"

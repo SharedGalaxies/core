@@ -1,0 +1,31 @@
+# A level field with a hut, for simulated visitors only: see client/SIMULATED-ONLY.txt.
+
+scene = "test/WORLD"
+files = ["client"]
+pack = "sg.shared.assets.classic_base.v1"
+
+[world]
+terrain = "terrain/WORLD.trn"
+time = "12:00"
+
+[ground]
+flat = 5
+area = [-60, -60, 60, 60]
+
+# Two rooms behind each other, 8 m wide and 6 m deep. Seen from its middle, `room1` goes from z = 0 to 6
+# and `room2` from 6 to 12, with doors 2 m wide in the middle of the walls at 0 and 6.
+[[building]]
+id = "hut"
+template = "object/building/test/shared_hut.iff"
+at = [0, 10]
+
+[[object]]
+id = "crate"
+template = "object/tangible/camp/shared_camp_crate_s1.iff"
+name = "A crate"
+use_label = "Open"
+at = [6, 2]
+solid = { size = [1, 1], height = 1 }
+
+[[spawn]]
+at = [0, 0]

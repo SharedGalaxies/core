@@ -1,0 +1,11 @@
+Bring the total of your cards as close to zero as you can.
+
+The deck has cards from +1 to +10 and from -1 to -10 in three suits, and two sylops, which count zero. Everyone pays the ante into the table stakes and gets two cards.
+
+In each round, you stand, draw a card, swap one, or throw in your hand. Then you bet. Then the house rolls two dice. If they show the same number, that is a sabacc shift: every hand is thrown away and dealt anew, with as many cards as before.
+
+After the last round, the total closest to zero wins the table stakes. Two sylops alone are a pure sabacc and beat everything. If two are as close, a positive total beats a negative one, then more cards beat fewer, then the highest single card wins.
+
+Leave during a hand and what you paid into it stays on the table. If you do not answer in time, you stand or check, or throw in your hand if there is a bet to call.
+
+The chips are for this visit only and worth nothing anywhere else.

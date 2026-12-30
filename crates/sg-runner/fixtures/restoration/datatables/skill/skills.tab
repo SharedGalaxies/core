@@ -1,0 +1,4 @@
+NAME	PARENT	COMMANDS	SKILL_MODS	POINTS_REQUIRED
+s	s	s	s	i[0]
+lamplighter_basic
+lamplighter_keeper	lamplighter_basic	ember_ward, quickStep	night_vision=15,wick_care=2	3

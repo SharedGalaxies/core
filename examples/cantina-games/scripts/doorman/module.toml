@@ -1,0 +1,5 @@
+id = "doorman"
+
+[[attach]]
+script = "main.luau"
+to = "space"

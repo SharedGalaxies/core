@@ -1,0 +1,54 @@
+# A Shared Core with two Spaces that nobody planned for. Paths are relative to this file.
+
+bind = "127.0.0.1:7700"
+# The public key of whoever signs the adapter and visit tokens. `shared-core keygen` makes a pair.
+issuer_public_keys = ["PUT YOUR PUBLIC KEY HERE"]
+
+# Effects and sounds that the scripts play and that are not on the starter list of the pack. Clients are
+# shown nothing that no list has.
+[[asset_packs]]
+id = "sg.shared.assets.classic_base.v1"
+files = [
+    "clienteffect/fishing_splash.cef",
+    "sound/item_bell_ring.snd",
+    "sound/item_fishing_cast.snd",
+    "sound/ui_quest_complete.snd",
+]
+
+# The platform's kit: questions that do not wait for ever, parties, counting in words.
+[[modules]]
+id = "sg.server.script.kit.v1"
+path = "../../modules/kit"
+
+[[modules]]
+id = "sg.server.script.relic_survey.v1"
+path = "modules/relic_survey"
+
+[[spaces]]
+space_id = "relic-survey"
+scene_path = "scenes/dig_site/scene.toml"
+uses = ["sg.server.script.relic_survey.v1"]
+scripts = [{ name = "site_office", path = "scripts/site_office" }]
+
+[[modules]]
+id = "sg.server.script.angling_derby.v1"
+path = "modules/angling_derby"
+
+[[modules]]
+id = "restoration.server.script.angling.v1"
+path = "modules/restoration_angling"
+
+[[spaces]]
+space_id = "angling-derby"
+scene_path = "scenes/derby_pond/scene.toml"
+uses = ["sg.server.script.angling_derby.v1"]
+# For the players of the galaxies that have them. Everyone else fishes from the rod rack.
+uses_optional = ["restoration.server.script.angling.v1", "sg.server.capability.events.v1"]
+# The warden's rules need a galaxy that plays doubles. Players of the others can watch.
+spectators = ["sg.shared.capability.spatial.v1"]
+scripts = [{ name = "warden", path = "scripts/warden" }]
+
+# The warden is asked before a galaxy's own fishing, and has the last word.
+[spaces.decisions]
+"visitor.command" = ["warden", "restoration.server.script.angling.v1"]
+"galaxy/fishing.bite" = ["warden", "restoration.server.script.angling.v1"]

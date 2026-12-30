@@ -1,0 +1,5 @@
+id = "sg.server.script.rings.v1"
+
+[[attach]]
+script = "rings.luau"
+to = "space"

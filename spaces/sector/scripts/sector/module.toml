@@ -1,0 +1,6 @@
+id = "sector"
+asset_packs = ["sg.shared.assets.classic_base.v1"]
+
+[[attach]]
+script = "sector.luau"
+to = "space"

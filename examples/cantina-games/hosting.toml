@@ -1,0 +1,111 @@
+# What a node adds to its own `shared-core.toml` so that creators can make Spaces with these games on
+# the website. Paths are relative to that file. Such a node also needs `[platform]`: see
+# docs/platform-runbook.md.
+
+# What the games put up and that is not on the starter list of the pack. Clients are shown nothing that
+# no list has.
+[[asset_packs]]
+id = "sg.shared.assets.classic_base.v1"
+files = [
+    "object/tangible/gambling/table/shared_table_base.iff",
+    "object/tangible/terminal/shared_terminal_jukebox.iff",
+]
+
+[[modules]]
+id = "sg.server.script.kit.v1"
+path = "../../modules/kit"
+
+[[modules]]
+id = "sg.server.script.sabacc.v1"
+path = "modules/sabacc"
+
+[[modules]]
+id = "sg.server.script.crossed_signals.v1"
+path = "modules/crossed_signals"
+
+[hosting]
+
+[[hosting.scenes]]
+id = "cantina"
+name = "Cantina"
+blurb = "A classic cantina with a stage, and a doorman who spreads the news."
+builtin_fixture = "classic-cantina"
+max_visitors = 40
+scripts = [{ name = "doorman", path = "scripts/doorman" }]
+
+[[hosting.modules]]
+id = "sg.server.script.sabacc.v1"
+name = "Sabacc"
+blurb = "A table for two to six. The chips are worth nothing outside."
+
+[[hosting.modules.options]]
+key = "table_name"
+label = "Name of the table"
+kind = "text"
+max_chars = 60
+
+[[hosting.modules.options]]
+key = "starting_chips"
+label = "Chips to begin with"
+kind = "number"
+min = 10
+max = 10000
+step = 1
+
+[[hosting.modules.options]]
+key = "ante"
+label = "Ante, in chips"
+kind = "number"
+min = 1
+max = 1000
+step = 1
+
+[[hosting.modules.options]]
+key = "rounds"
+label = "Rounds in a hand"
+kind = "number"
+min = 1
+max = 5
+step = 1
+
+[[hosting.modules.options]]
+key = "turn_seconds"
+label = "Seconds for a turn"
+kind = "number"
+min = 10
+max = 120
+step = 1
+
+[[hosting.modules]]
+id = "sg.server.script.crossed_signals.v1"
+name = "Crossed Signals"
+blurb = "Play a coded tune together. Everyone knows a part of it, and one of you may be an informer."
+
+[[hosting.modules.options]]
+key = "notes"
+label = "Notes in a tune"
+kind = "number"
+min = 3
+max = 9
+step = 1
+
+[[hosting.modules.options]]
+key = "mistakes"
+label = "Wrong notes until the signal is lost"
+kind = "number"
+min = 1
+max = 10
+step = 1
+
+[[hosting.modules.options]]
+key = "tune_seconds"
+label = "Seconds until the signal fades"
+kind = "number"
+min = 60
+max = 900
+step = 1
+
+[[hosting.modules.options]]
+key = "informer"
+label = "One of three or more players is an informer"
+kind = "flag"

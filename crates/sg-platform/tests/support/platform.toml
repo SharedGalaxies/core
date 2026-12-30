@@ -1,0 +1,55 @@
+bind = "127.0.0.1:7800"
+public_url = "https://app.sharedgalaxies.org"
+database = "platform.sqlite"
+audience = "app.sharedgalaxies.org"      # what adapter tokens and heartbeats must be addressed to
+visit_key_dir = "visit-keys"           # one Ed25519 signing key per galaxy and, in presence/, one
+                                       # secret per node, mode 0600
+admin_token_file = "admin.token"
+
+[[sign_in]]                             # Discord and Google need no more than this
+id = "discord"
+client_id = "<from the provider>"
+client_secret_file = "discord.secret"   # mode 0600
+
+[email]                                 # links that sign people in
+from = "Shared Galaxies <no-reply@sharedgalaxies.org>"
+sendmail = "/usr/sbin/sendmail"
+
+[[galaxies]]
+galaxy_id = "lowlight"
+name = "Lowlight"
+color = "#f47fb0"
+status = "open"                         # or "closed"
+adapter_public_keys = ["<base64>"]      # verify its adapter tokens
+history_public_keys = [{ key = "<base64>" }, { key = "<base64>", retired = true }]
+supports = ["sg.shared.capability.spatial.v1"]           # Capabilities and Script Modules
+asset_packs = ["sg.shared.assets.classic_base.v1"]
+policy = { entry = "default_deny", terminal = "default_allow" }
+tag_aliases = { "musicians" = "entertainers" }
+link_codes = true                       # characters can be linked with a code in the game
+
+[galaxies.oauth]                        # only for a galaxy whose website offers linking
+client_id = "shared-galaxies"
+authorization_endpoint = "https://lowlight.example/oauth/authorize"
+token_endpoint = "https://lowlight.example/oauth/token"
+characters_endpoint = "https://lowlight.example/sg/v1/me/characters"
+sign_in = true                          # players can sign in to the Platform with it
+
+[[nodes]]
+node_id = "node-1"
+gateway_url = "wss://node-1.example.org"
+node_audience = "node-1"                # equals node_audience in that node's shared-core.toml
+public_keys = ["<base64>"]              # verify its heartbeats
+
+[[spaces]]
+space_id = "classic-cantina"
+node_id = "node-1"
+name = "Mirren's Saturday Cantina"
+blurb = "Live music in a classic cantina."
+scene_id = "classic/tatooine_cantina_s01"
+hosted_by = "the-long-table"            # a community slug, optional
+schedulers = ["mirren"]                 # handles that may add dates
+opening = "scheduled"                   # or "always"
+access = { kind = "public" }            # or { kind = "guild", slug = "the-long-table" }
+listed = true                           # on the website
+tags = ["entertainers"]

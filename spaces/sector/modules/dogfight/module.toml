@@ -1,0 +1,7 @@
+id = "sg.server.script.dogfight.v1"
+asset_packs = ["sg.shared.assets.classic_base.v1"]
+decides = ["flight.fire"]
+
+[[attach]]
+script = "dogfight.luau"
+to = "space"

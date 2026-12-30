@@ -1,0 +1,5 @@
+commandName	scriptHook	cooldownTime	queue	L:standing	comment
+s	s	f[0]	e(now=0,later=1)[later]	b[1]	c
+ember_ward	raiseEmberWard	90	later	1	invented
+quickStep	quickStep	01. Mai
+waveLantern			now	0

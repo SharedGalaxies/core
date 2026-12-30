@@ -1,0 +1,8 @@
+id = "restoration.server.script.angling.v1"
+# Only SWG Restoration can support this, and its scripts run for Restoration's players alone.
+origin_bound = true
+decides = ["visitor.command", "galaxy/fishing.bite"]
+
+[[attach]]
+script = "angling.luau"
+to = "space"

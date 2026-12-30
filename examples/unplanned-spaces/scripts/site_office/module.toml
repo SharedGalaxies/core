@@ -1,0 +1,6 @@
+id = "site_office"
+decides = ["sg.server.script.relic_survey.v1/label"]
+
+[[attach]]
+script = "main.luau"
+to = "space"

@@ -1,0 +1,32 @@
+# A Shared Core with one Space in which both games run. Paths are relative to this file.
+
+bind = "127.0.0.1:7700"
+# The public key of whoever signs the adapter and visit tokens. `shared-core keygen` makes a pair.
+issuer_public_keys = ["PUT YOUR PUBLIC KEY HERE"]
+
+# What the games put up and that is not on the starter list of the pack. Clients are shown nothing that
+# no list has.
+[[asset_packs]]
+id = "sg.shared.assets.classic_base.v1"
+files = [
+    "object/tangible/gambling/table/shared_table_base.iff",
+    "object/tangible/terminal/shared_terminal_jukebox.iff",
+]
+
+[[modules]]
+id = "sg.server.script.kit.v1"
+path = "../../modules/kit"
+
+[[modules]]
+id = "sg.server.script.sabacc.v1"
+path = "modules/sabacc"
+
+[[modules]]
+id = "sg.server.script.crossed_signals.v1"
+path = "modules/crossed_signals"
+
+[[spaces]]
+space_id = "cantina-games"
+builtin_fixture = "classic-cantina"
+uses = ["sg.server.script.sabacc.v1", "sg.server.script.crossed_signals.v1"]
+scripts = [{ name = "doorman", path = "scripts/doorman" }]

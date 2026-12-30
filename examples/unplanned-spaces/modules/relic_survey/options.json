@@ -1,0 +1,9 @@
+{
+  "site_name": "Survey site",
+  "relics": 2,
+  "dig_seconds": 6,
+  "brace_from_layer": 3,
+  "report_seconds": 300,
+  "label_seconds": 45,
+  "rest_seconds": 60
+}

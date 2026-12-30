@@ -1,0 +1,7 @@
+# A game of its own, which no galaxy has to know: every strike is a bolt of lightning that takes one
+# point, whatever the ability does at home, and a crouch at the right moment throws it back.
+id = "sg.server.script.lightning_duel.v1"
+
+[[attach]]
+script = "lightning.luau"
+to = "space"

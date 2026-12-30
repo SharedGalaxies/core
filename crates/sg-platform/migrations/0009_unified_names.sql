@@ -1,0 +1,4 @@
+-- Names of requirements and asset packs are `<owner>.<where>.<kind>.<name>.v<N>` (ADR-0013).
+--
+-- `rename_requirements` in `store/legacy.rs` gives them their current names in `galaxy_support`,
+-- `space_requirements` and the builds in `creator_spaces`, since only the program knows those.

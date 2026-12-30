@@ -1,0 +1,12 @@
+id = "warden"
+decides = [
+    "visitor.command",
+    "galaxy/fishing.bite",
+    "sg.server.script.angling_derby.v1/bite",
+    "sg.server.script.angling_derby.v1/weigh",
+    "restoration.server.script.angling.v1/water",
+]
+
+[[attach]]
+script = "main.luau"
+to = "space"

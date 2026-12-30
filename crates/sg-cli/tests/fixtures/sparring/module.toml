@@ -1,0 +1,8 @@
+id = "yourgalaxy.server.script.sparring.v1"
+# Only the galaxy in the name can support this, and the scripts run for its players alone.
+origin_bound = true
+decides = ["visitor.command", "galaxy/sparring.knockdown"]
+
+[[attach]]
+script = "sparring.luau"
+to = "space"

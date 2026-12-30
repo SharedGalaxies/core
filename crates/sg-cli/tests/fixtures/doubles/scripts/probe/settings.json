@@ -1,0 +1,5 @@
+{
+  "table": "datatables/weapon/weapons.tab",
+  "row": "rifle_e11",
+  "operation": "test.echo"
+}

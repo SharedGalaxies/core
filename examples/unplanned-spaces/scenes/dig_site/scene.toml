@@ -1,0 +1,98 @@
+# A dig in the open, with a field lab. Everything a relic survey needs has its place here, so the
+# module puts up nothing of its own.
+
+scene = "unplanned/dig_site"
+files = ["../../client"]
+pack = "sg.shared.assets.classic_base.v1"
+
+[world]
+terrain = "terrain/example_field.trn"
+time = "06:40"
+
+[ground]
+flat = 5
+area = [-60, -60, 60, 60]
+
+[movement]
+run_speed = 6
+
+# The field lab, 10 m north of where visitors arrive.
+[[building]]
+id = "field_lab"
+template = "object/building/test/shared_hut.iff"
+at = [0, 10]
+
+[[object]]
+id = "relic_survey_beacon"
+template = "object/tangible/furniture/all/shared_frn_all_data_terminal_free_s1.iff"
+name = "Survey beacon"
+use_label = "Read the site report"
+at = [4, 2]
+solid = { radius = 0.5, height = 2 }
+
+[[object]]
+id = "trench_north"
+template = "object/tangible/camp/shared_camp_light_s1.iff"
+name = "North trench"
+use_label = "Work the trench"
+at = [-14, 6]
+
+[[object.scripts]]
+package = "sg.server.script.relic_survey.v1"
+script = "trench"
+
+[[object]]
+id = "trench_west"
+template = "object/tangible/camp/shared_camp_light_s1.iff"
+name = "West trench"
+use_label = "Work the trench"
+at = [-20, -8]
+
+[[object.scripts]]
+package = "sg.server.script.relic_survey.v1"
+script = "trench"
+
+[[object]]
+id = "trench_south"
+template = "object/tangible/camp/shared_camp_light_s1.iff"
+name = "South trench"
+use_label = "Work the trench"
+at = [-8, -18]
+
+[[object.scripts]]
+package = "sg.server.script.relic_survey.v1"
+script = "trench"
+
+[[object]]
+id = "relic_spoil_heap"
+template = "object/tangible/camp/shared_camp_crate_s1.iff"
+name = "Spoil heap"
+use_label = "Search the spoil heap"
+at = [-24, 4]
+solid = { size = [3, 3], height = 1.5 }
+
+# Indoors, where the wind does not take the labels.
+[[object]]
+id = "relic_sorting_table"
+template = "object/tangible/furniture/all/shared_frn_all_desk_map_table.iff"
+name = "Sorting table"
+use_label = "Sort finds"
+building = "field_lab"
+cell = "room1"
+at = [0, 0]
+
+[[object]]
+id = "relic_plinth"
+template = "object/tangible/furniture/cheap/shared_end_table_s01.iff"
+name = "Plinth"
+at = [8, -6]
+solid = { size = [1, 1], height = 1 }
+
+# The fence around the generator, which is nobody's to dig up.
+[[solid]]
+at = [16, -14]
+size = [6, 6]
+height = 3
+
+[[spawn]]
+at = [0, 0]

@@ -1,0 +1,39 @@
+# Three Shared Spaces that differ only in their rules: a dogfight, the same with one hit being enough,
+# and a race that nobody can shoot in. Add this to the configuration of a node, and put the terrain
+# and the object templates that `scene.toml` names into the folder `client`.
+#
+# A galaxy whose client has the terrain says so with `sg.shared.assets.world.space_light1.v1` among its
+# asset packs, in its `client-files.json` and on the Platform: see "What an Origin Galaxy does, once" in
+# docs/scenes.md. The terminals of the others leave these Spaces out.
+
+[[modules]]
+id = "sg.server.script.dogfight.v1"
+path = "modules/dogfight"
+
+[[modules]]
+id = "sg.server.script.rings.v1"
+path = "modules/rings"
+
+[[spaces]]
+space_id = "dogfight"
+scene_path = "scene.toml"
+spatial_chat_range = 4000.0
+uses = ["sg.server.script.dogfight.v1"]
+scripts = [{ name = "sector", path = "scripts/sector" }]
+
+[[spaces]]
+space_id = "ion-tag"
+scene_path = "scene.toml"
+spatial_chat_range = 4000.0
+uses = ["sg.server.script.dogfight.v1"]
+scripts = [
+    { name = "sector", path = "scripts/sector" },
+    { name = "ion_tag", path = "scripts/ion_tag" },
+]
+
+[[spaces]]
+space_id = "beacon-race"
+scene_path = "scene.toml"
+spatial_chat_range = 4000.0
+uses = ["sg.server.script.rings.v1"]
+spectators = []                          # whoever cannot fly may watch

@@ -1,0 +1,31 @@
+<div class="intro">
+  <h1 class="display">Communities</h1>
+  <p class="lede">Guilds, Discords and playgroups from every galaxy, and people looking for each other. Some players let you <a href="/communities?kind=people">find them by what they are into</a>.</p>
+</div>
+<div class="show">
+  <div class="panel">
+    <form id="filters" class="filters" role="search">
+      <label class="grow">Search <input type="search" name="q" maxlength="80" autocomplete="off"></label>
+      <label>Kind
+        <select name="kind">
+          <option value="">All</option>
+          <option value="guild">Guilds</option>
+          <option value="discord">Discords</option>
+          <option value="playgroup">Playgroups</option>
+          <option value="looking_for">Looking for</option>
+          <option value="people">People</option>
+        </select>
+      </label>
+      <label>Galaxy <select name="galaxy"><option value="">All</option></select></label>
+    </form>
+    <section class="swin shadow" aria-labelledby="directory">
+      <div class="swin-bar"><h2 id="directory" class="swin-title">Community directory</h2><span class="grip"></span></div>
+      <div id="picked" class="picked"></div>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Interests"></div>
+      <div id="listings" class="swin-list region" role="tabpanel" tabindex="-1"></div>
+      <div id="more" class="btns"></div>
+    </section>
+    <div id="post"></div>
+  </div>
+  <aside id="terminal" class="aside"></aside>
+</div>

@@ -1,0 +1,160 @@
+# The same modules for creators, who pick a room, the rules and their options on the website.
+# docs/platform-runbook.md tells where the keys come from.
+
+bind = "127.0.0.1:7700"
+node_audience = "node-1"
+
+[scoped_issuer_public_keys]
+restoration = ["<BASE64_PUBLIC_KEY>"]
+
+[visit_issuers]
+restoration = ["<BASE64_PUBLIC_KEY>"]
+
+[platform]
+url = "https://app.sharedgalaxies.org"
+audience = "app.sharedgalaxies.org"
+node_id = "node-1"
+node_key_file = "node.key"
+
+[[modules]]
+id = "sg.server.script.duel_arena.v1"
+path = "modules/duel_arena"
+
+[[modules]]
+id = "sg.server.script.native_duel.v1"
+path = "modules/native_duel"
+
+[[modules]]
+id = "restoration.server.script.combat.v1"
+path = "modules/restoration_combat"
+
+[[modules]]
+id = "core3.server.script.combat.v1"
+path = "modules/core3_combat"
+
+[[modules]]
+id = "sg.server.script.lightning_duel.v1"
+path = "modules/lightning_duel"
+
+[[modules]]
+id = "sg.server.script.relic_duel.v1"
+path = "modules/relic_duel"
+
+[hosting]
+max_spaces = 20
+sleep_after_secs = 300
+
+[[hosting.scenes]]
+id = "cantina"
+name = "Cantina"
+blurb = "A classic cantina with a duel ring on the gallery beside the bar."
+builtin_fixture = "classic-cantina"
+max_visitors = 40
+
+[[hosting.scenes]]
+id = "house-cantina"
+name = "Cantina with house rules"
+blurb = "No fists, double damage, and a parry makes the attacker dance."
+builtin_fixture = "classic-cantina"
+max_visitors = 40
+uses = ["sg.server.script.lightning_duel.v1"]
+
+[[hosting.scenes.scripts]]
+name = "house_rules"
+path = "scripts/house_rules"
+
+[[hosting.modules]]
+id = "sg.server.script.duel_arena.v1"
+name = "Duel ring"
+blurb = "A terminal for challenges. The rules that you add decide what a duel is."
+
+[[hosting.modules.options]]
+key = "name"
+label = "Name of the terminal"
+kind = "text"
+max_chars = 40
+
+[[hosting.modules.options]]
+key = "announce"
+label = "Who hears of duels"
+kind = "choice"
+choices = ["everyone", "nearby"]
+
+[[hosting.modules.options]]
+key = "countdown_seconds"
+label = "Countdown in seconds"
+kind = "number"
+min = 0
+max = 30
+step = 1
+
+[[hosting.modules.options]]
+key = "time_limit_seconds"
+label = "Longest duel in seconds"
+kind = "number"
+min = 30
+max = 1800
+step = 1
+
+[[hosting.modules.options]]
+key = "ring_radius"
+label = "Size of the ring in metres"
+kind = "number"
+min = 3
+max = 8
+step = 0.5
+
+[[hosting.modules.options]]
+key = "leave_ring_seconds"
+label = "Seconds outside the ring before a fighter loses"
+kind = "number"
+min = 1
+max = 30
+step = 1
+
+[[hosting.modules]]
+id = "sg.server.script.native_duel.v1"
+name = "Your own abilities"
+blurb = "Everyone fights as they do at home."
+
+[[hosting.modules.options]]
+key = "most_percent_per_hit"
+label = "Most that one hit takes, in percent"
+kind = "number"
+min = 5
+max = 100
+step = 1
+
+[[hosting.modules]]
+id = "sg.server.script.lightning_duel.v1"
+name = "Force lightning"
+blurb = "A point for each strike, and a crouch at the right moment throws it back."
+
+[[hosting.modules.options]]
+key = "points"
+label = "Points of each fighter"
+kind = "number"
+min = 1
+max = 50
+step = 1
+
+[[hosting.modules]]
+id = "sg.server.script.relic_duel.v1"
+name = "Hold the relic"
+blurb = "Whoever stands at the relic alone scores."
+
+[[hosting.modules.options]]
+key = "goal"
+label = "Points to win"
+kind = "number"
+min = 5
+max = 200
+step = 1
+
+[[hosting.modules.options]]
+key = "burst_seconds"
+label = "Seconds between bursts of the relic"
+kind = "number"
+min = 5
+max = 120
+step = 1

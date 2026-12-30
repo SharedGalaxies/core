@@ -1,0 +1,9 @@
+{
+  "hull": 100,
+  "shield": 60,
+  "shield_regen": 6,
+  "shield_delay": 5,
+  "hit_radius": 15,
+  "respawn_seconds": 5,
+  "safe_seconds": 5
+}

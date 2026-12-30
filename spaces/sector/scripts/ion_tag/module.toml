@@ -1,0 +1,6 @@
+id = "ion_tag"
+decides = ["sg.server.script.dogfight.v1/weapon", "sg.server.script.dogfight.v1/hit"]
+
+[[attach]]
+script = "ion_tag.luau"
+to = "space"

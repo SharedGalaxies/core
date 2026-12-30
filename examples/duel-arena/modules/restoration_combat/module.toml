@@ -1,0 +1,14 @@
+# What Restoration brings to a fight: its server runs the ability with all its own rules, and asks
+# before the damage counts. The module gives that damage to whoever takes part in the fight instead.
+#
+# What it expects of Restoration's server:
+#   combat.sheet             -> { health, max_health, action, max_action } of the double
+#   combat.restore           fills the double up again
+#   galaxy/combat.hit        waits for an answer, with { ability, damage, critical, action_left }
+id = "restoration.server.script.combat.v1"
+origin_bound = true
+decides = ["galaxy/combat.hit"]
+
+[[attach]]
+script = "combat.luau"
+to = "space"

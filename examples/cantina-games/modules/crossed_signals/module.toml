@@ -1,0 +1,5 @@
+id = "sg.server.script.crossed_signals.v1"
+
+[[attach]]
+script = "conductor.luau"
+to = "space"

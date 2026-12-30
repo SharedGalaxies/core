@@ -1,0 +1,17 @@
+# A Shared Core to try the module on, in the cantina that comes with the platform. Paths are relative to
+# this file. Check it with
+#   shared-core config check shared-core.toml
+
+bind = "127.0.0.1:7700"
+# The public key of whoever signs the adapter and visit tokens. `shared-core keygen` makes a pair.
+issuer_public_keys = ["PUT YOUR PUBLIC KEY HERE"]
+
+[[modules]]
+id = "yourgalaxy.server.script.sparring.v1"
+path = "."
+
+[[spaces]]
+space_id = "sparring-ring"
+builtin_fixture = "classic-cantina"
+# In `uses`, the module would keep the players of every other galaxy out.
+uses_optional = ["yourgalaxy.server.script.sparring.v1"]

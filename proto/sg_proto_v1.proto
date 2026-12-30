@@ -1,0 +1,1026 @@
+// Canonical protocol between a Shared Core and the Origin Adapters of participating Origin
+// Galaxies.
+//
+// Transport: one WebSocket per Origin Galaxy, multiplexing all of its visits. Each WebSocket message
+// carries exactly one SgEnvelope: a binary message holding Protobuf by default, or a text message
+// holding Protobuf-JSON when the upgrade request's query contains `format=json`.
+//
+// Shared Core emits JSON with the field names used here, all fields present and 64-bit integers as
+// strings. It accepts lowerCamelCase names, omitted fields and numeric 64-bit integers as well.
+//
+// Nothing changes at home: no message carries an item, credits, experience or any other value of a
+// galaxy, and none tells an Origin Galaxy to change what it saves. A new field has to be added to
+// the inventory in crates/sg-proto/tests/nothing_changes_at_home.rs, whose test fails until it is.
+//
+// Evolution: field numbers are never reused, receivers ignore unknown fields, and new Capabilities
+// and Script Modules travel in ModuleFrame rather than adding payloads to the envelope.
+//
+// The Rust definitions in crates/sg-proto mirror this file; its schema_parity test compares them.
+
+syntax = "proto3";
+
+package shared_galaxies.v1;
+
+message SgEnvelope {
+  // Always 1 for this schema.
+  uint32 protocol_version = 1;
+  // Per-connection, per-direction sequence number, starting at 1.
+  uint64 seq = 2;
+  // The visit this frame is about: the acting visitor on frames sent to the Shared Core, and the
+  // visitor concerned on frames sent to an Origin Adapter. 0 for connection-level frames.
+  uint64 visit_id = 3;
+
+  oneof payload {
+    // Connection
+    AdapterHello adapter_hello = 10;
+    CoreWelcome core_welcome = 11;
+    Heartbeat heartbeat = 12;
+    ErrorResponse error_response = 13;
+
+    // Visit lifecycle
+    EnterSpaceRequest enter_space = 20;
+    EnterSpaceResponse enter_space_resp = 21;
+    LeaveSpace leave_space = 22;
+    VisitorJoined visitor_joined = 23;
+    VisitorLeft visitor_left = 24;
+    VisitReady visit_ready = 25;
+
+    // Movement and social presence (sg.shared.capability.spatial.v1)
+    MoveIntent move_intent = 30;
+    MoveCorrection move_correction = 31;
+    VisitorTransform visitor_transform = 32;
+    SpatialChat spatial_chat = 33;
+    EmoteAction emote_action = 34;
+    PostureChange posture_change = 35;
+    MoveAck move_ack = 36;
+
+    // Server-Driven UI
+    SuiOpen sui_open = 40;
+    SuiResponse sui_response = 41;
+    SuiClose sui_close = 42;
+
+    // Moderation
+    ModerationCommand mod_command = 50;
+    VisitorKicked visitor_kicked = 51;
+
+    // Facts for the Origin Galaxy
+    SpaceNotification space_notification = 60;
+
+    // Extension hook for Capabilities and Script Modules
+    ModuleFrame module_frame = 99;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Connection
+
+// First frame on every connection, sent by the Origin Adapter.
+message AdapterHello {
+  // Identifies the Origin Galaxy. One live connection per Origin Galaxy.
+  string origin_galaxy_id = 1;
+  string adapter_name = 2;
+  string adapter_version = 3;
+  // Every Capability (<owner>.<where>.capability.*) and Script Module (<owner>.server.script.*)
+  // that the Origin Galaxy supports in full, including "sg.shared.capability.spatial.v1".
+  repeated string supports = 4;
+  // Every asset pack that the Origin Galaxy's own client files include.
+  repeated string asset_packs = 5;
+  // Signed proof that the sender speaks for `origin_galaxy_id`. Opaque to the Origin Adapter.
+  string auth_token = 6;
+  // Asset packs the Origin Galaxy publishes so that other galaxies' players can see its characters
+  // as they are. Publishing is optional, and no Shared Space ever requires these packs.
+  repeated StreamManifestDescriptor published_packs = 7;
+}
+
+// Accepts an AdapterHello. No other frame may be sent by the Origin Adapter before it arrives.
+message CoreWelcome {
+  string core_version = 1;
+  // How often the Origin Adapter should send a Heartbeat.
+  uint32 heartbeat_interval_ms = 2;
+  // The Shared Core drops a connection that sends no envelope for this long. WebSocket pings do not
+  // count.
+  uint32 idle_timeout_ms = 3;
+  // Larger messages are treated as malformed.
+  uint32 max_frame_bytes = 4;
+}
+
+// Sent by the Origin Adapter and echoed unchanged by the Shared Core.
+message Heartbeat {
+  uint64 nonce = 1;
+  // Sender's clock, for measuring the round trip.
+  uint64 sent_at_ms = 2;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+
+  // Connection errors. The Shared Core closes the connection after sending one of these.
+  ERROR_CODE_PROTOCOL_VERSION_MISMATCH = 1;
+  ERROR_CODE_MALFORMED_FRAME = 2;
+  ERROR_CODE_HELLO_REQUIRED = 3;
+  ERROR_CODE_INVALID_ORIGIN_GALAXY_ID = 4;
+  ERROR_CODE_DUPLICATE_ORIGIN_GALAXY = 5;
+  ERROR_CODE_INVALID_ADAPTER_TOKEN = 6;
+  ERROR_CODE_INVALID_PUBLISHED_PACK = 7;
+
+  // Request errors. The connection stays open.
+  ERROR_CODE_UNEXPECTED_PAYLOAD = 20;
+  ERROR_CODE_NOT_AUTHORIZED = 21;
+  ERROR_CODE_UNKNOWN_SPACE = 22;
+  ERROR_CODE_UNKNOWN_VISIT = 23;
+  ERROR_CODE_INVALID_VISIT_TOKEN = 24;
+  ERROR_CODE_ADMISSION_REJECTED = 25;
+  ERROR_CODE_SPACE_FULL = 26;
+  ERROR_CODE_BANNED_FROM_SPACE = 27;
+  ERROR_CODE_MODULE_NOT_DECLARED = 28;
+}
+
+message ErrorResponse {
+  ErrorCode code = 1;
+  // Human-readable detail for operators. Not stable; branch on `code`.
+  string message = 2;
+  // `seq` of the frame that caused the error, or 0 if there is none.
+  uint64 request_seq = 3;
+  reserved 4, 5;
+  // What the visitor's Origin Galaxy lacks. May be set for ERROR_CODE_ADMISSION_REJECTED.
+  MissingSupport missing_from_galaxy = 6;
+  // What the visitor's own client lacks. May be set for ERROR_CODE_ADMISSION_REJECTED.
+  MissingSupport missing_from_client = 7;
+}
+
+// The requirements of a Shared Space that one party does not cover.
+message MissingSupport {
+  // Capabilities and Script Modules.
+  repeated string requirements = 1;
+  // Asset packs that are neither installed nor streamed.
+  repeated string asset_packs = 2;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Visit lifecycle
+
+// An asset pack that a visitor's client has installed.
+message AssetPackClaim {
+  string pack_id = 1;
+  // Optional SHA-256 or catalog fingerprint; verified when the space requires a specific hash.
+  string catalog_hash = 2;
+}
+
+// What one visitor's client supports. Two players of the same Origin Galaxy can differ.
+message ClientSupport {
+  // Every Capability of the client. What is named <owner>.server.* is up to the Origin Galaxy
+  // alone.
+  repeated string capabilities = 1;
+  repeated AssetPackClaim asset_packs = 2;
+}
+
+message EnterSpaceRequest {
+  string space_id = 1;
+  // Signed proof that this character may enter this Shared Space. Opaque to the Origin Adapter.
+  string visit_token = 2;
+  CharacterShell character_shell = 3;
+  reserved 4, 5;
+  // When true, the visit starts in a preparing state until the adapter sends VisitReady.
+  bool defer_ready = 6;
+  // Without it, the visitor's client is one that supports sg.shared.capability.spatial.v1 only,
+  // streams nothing and has the asset packs in AdapterHello in no known version.
+  ClientSupport client_support = 7;
+}
+
+message SceneCellDescriptor {
+  uint32 cell_id = 1;
+  string name = 2;
+}
+
+message StreamManifestDescriptor {
+  string pack_id = 1;
+  string manifest_url = 2;
+  string signature = 3;
+  // Optional expected Origin Galaxy signer bound by Shared Core configuration.
+  string origin_galaxy_id = 4;
+  // Optional expected catalog hash for local-possession fast path without fetching the manifest.
+  string catalog_hash = 5;
+}
+
+// The world around the buildings of a scene, which clients load instead of one of their galaxy's.
+message SceneWorld {
+  // The terrain file, as in terrain/tatooine.trn.
+  string terrain_path = 1;
+  // The asset pack with the terrain file and what belongs to it.
+  string asset_pack_id = 2;
+  // Lowercase hex SHA-256 digest of the terrain file.
+  string terrain_sha256 = 3;
+  // The time of day when a visitor arrives, in minutes after midnight.
+  uint32 time_of_day_minutes = 4;
+  // How many seconds a day lasts on this terrain.
+  uint32 day_length_seconds = 5;
+}
+
+// A building of a scene that has a SceneWorld. Its first cell has the number first_cell in the
+// scene and is cell 1 of the building itself. The others follow in order.
+message SceneBuilding {
+  // Names the building within the scene.
+  string building_id = 1;
+  // The shared object template.
+  string template_path = 2;
+  string asset_pack_id = 3;
+  // Where it stands in the world.
+  Transform transform = 4;
+  uint32 first_cell = 5;
+  uint32 cell_count = 6;
+}
+
+message SceneDescriptor {
+  string scene_id = 1;
+  // Lowercase hex SHA-256 digest of the collision of the scene. For a single interior, that is its
+  // .sgcol artifact.
+  string collision_sha256 = 2;
+  // Cell 0 is the world, and is not among them.
+  repeated SceneCellDescriptor cells = 3;
+  repeated StreamManifestDescriptor stream_manifests = 4;
+  // Requires sg.shared.capability.world.v1. Without it, the scene is the inside of a single
+  // building, which every Origin Galaxy puts where it likes.
+  SceneWorld world = 5;
+  // Only with a world.
+  repeated SceneBuilding buildings = 6;
+}
+
+// Snapshot of a visitor's active state for a single Capability or Script Module.
+message ModuleStateSnapshot {
+  string module_id = 1;
+  bytes payload = 2;
+}
+
+// Generic module-owned entity present in a Shared Space (props, instruments, arenas, NPCs).
+message SceneEntity {
+  uint64 entity_id = 1;
+  string module_id = 2;
+  // 0 when owned by the space itself rather than a specific visitor.
+  uint64 owner_visit_id = 3;
+  string template_path = 4;
+  Transform transform = 5;
+  bytes state_payload = 6;
+  // The asset pack that `template_path` is from. An Origin Adapter leaves the entity out for
+  // clients that lack the pack or the template. The template is empty for recipients whose clients are
+  // not known to have it, which says nothing about what others are shown.
+  string asset_pack_id = 7;
+  // Shown with the entity, if any.
+  string name = 8;
+  // What using the entity is called, as in "Open". Empty if visitors cannot use it.
+  string use_label = 9;
+  // How it is turned, if that takes more than the yaw of `transform`. See
+  // "sg.shared.capability.flight.v1".
+  Rotation orientation = 10;
+}
+
+message EnterSpaceResponse {
+  // `seq` of the EnterSpaceRequest this answers.
+  uint64 request_seq = 1;
+  string space_id = 2;
+  // Set only when entry was refused. The remaining fields are then empty.
+  ErrorResponse rejection = 3;
+  // Minted by the Shared Core and valid until the visit ends.
+  uint64 visit_id = 4;
+  // Where the visitor arrives.
+  Transform transform = 5;
+  // Everyone already present, excluding this visitor.
+  repeated Visitor visitors = 6;
+  // Every asset pack this Shared Space uses. An Origin Adapter shows its players nothing from
+  // any other pack here, even if the Origin Galaxy has it installed.
+  repeated string asset_packs = 7;
+  // Scene identity, collision digest, cells, and signed streaming manifests for this space.
+  SceneDescriptor scene_descriptor = 8;
+  // Active module-owned scene entities currently present in this space. Empty for a visitor who is
+  // not shown them; see `shows_objects`.
+  repeated SceneEntity entities = 9;
+  // Packs that other Origin Galaxies publish for their characters. A client that can get them shows
+  // those characters as they are; entry never depends on one.
+  repeated StreamManifestDescriptor optional_packs = 10;
+  // How the visitor takes part.
+  VisitRole role = 11;
+  // The optional Script Modules and Capabilities that this visit has, beyond what every
+  // participant needs. A module that the visitor's galaxy lacks is not among them.
+  repeated string active_modules = 12;
+  // What the visitor would need to be a participant, for a spectator. For anyone, `missing_from_client`
+  // also has the asset packs of the `entities` that come without a template, as the client is not known
+  // to have it. A pack that the client streams on the way in is among them until `VisitReady`.
+  MissingSupport missing_from_galaxy = 13;
+  MissingSupport missing_from_client = 14;
+  // Whether scripts decide about the visitor's commands: a participant, and the space uses
+  // "sg.server.capability.double_hooks.v1". Otherwise the Origin Adapter lets no command of the
+  // visitor go ahead.
+  bool takes_commands = 15;
+  // The fastest that the visitor's ship may fly, in metres per second. 0 for a visitor who does not
+  // fly: the scene must be made for flight, and the visit have "sg.shared.capability.flight.v1".
+  float flight_speed = 16;
+  // Whether the visitor is shown the objects of the scene, now and whenever they change. `entities`
+  // then has all there are, even if that is none. Otherwise it says nothing about what others see.
+  bool shows_objects = 17;
+}
+
+enum VisitRole {
+  // From a Shared Core that knows no roles: a participant.
+  VISIT_ROLE_UNSPECIFIED = 0;
+  VISIT_ROLE_PARTICIPANT = 1;
+  // Moves, sees and talks like everyone, but has no part in what the scripts run: the Shared Core
+  // refuses its commands.
+  VISIT_ROLE_SPECTATOR = 2;
+}
+
+// Sent by the Origin Adapter to end the envelope's visit.
+message LeaveSpace {}
+
+// Sent by the Origin Adapter to transition a deferred visit from preparing to active.
+message VisitReady {
+  // The asset packs that the client has got since it was let in, of the space's `asset_packs` and
+  // `optional_packs`, each with the fingerprint of all its files. A pack that is only offered counts for
+  // nothing: the Shared Core shows the client what is in it once it is named here.
+  repeated AssetPackClaim acquired_packs = 1;
+}
+
+message VisitorJoined {
+  string space_id = 1;
+  Visitor visitor = 2;
+}
+
+enum LeaveReason {
+  LEAVE_REASON_UNSPECIFIED = 0;
+  LEAVE_REASON_LEFT = 1;
+  LEAVE_REASON_KICKED = 2;
+  LEAVE_REASON_ADAPTER_DISCONNECTED = 3;
+}
+
+message VisitorLeft {
+  string space_id = 1;
+  LeaveReason reason = 2;
+}
+
+// A visitor as seen by others in the same Shared Space.
+message Visitor {
+  uint64 visit_id = 1;
+  CharacterShell character_shell = 2;
+  Transform transform = 3;
+  Posture posture = 4;
+  // Active per-module state snapshots for late joiners.
+  repeated ModuleStateSnapshot module_states = 5;
+}
+
+// A read-only representation of a character outside its Origin Galaxy. Appearance is semantic:
+// template paths and named variables, never fork-specific CRCs or positional blobs.
+message CharacterShell {
+  // Opaque and scoped to the Origin Galaxy, e.g. "resto:ch_9a3f".
+  string canonical_character_id = 1;
+  string origin_galaxy_id = 2;
+  string display_name = 3;
+  // e.g. "object/creature/player/shared_human_male.iff"
+  string species_template = 4;
+  float scale = 5;
+  // Named customization path to value.
+  map<string, int32> customization_vars = 6;
+  repeated WearableSlot wearables = 7;
+  string title = 8;
+  string biography = 9;
+}
+
+message WearableSlot {
+  // The asset pack that owns `template_path`.
+  string asset_pack_id = 1;
+  string template_path = 2;
+  map<string, int32> customization_vars = 3;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Movement and social presence
+
+// Position in metres, relative to the cell's origin.
+message Transform {
+  // Cell index within the interior layout. 0 is the exterior.
+  uint32 cell_id = 1;
+  float x = 2;
+  // Height.
+  float y = 3;
+  float z = 4;
+  // Radians about the vertical axis.
+  float yaw = 5;
+}
+
+message MoveIntent {
+  // Chosen by the Origin Adapter and returned in any MoveCorrection.
+  uint64 client_seq = 1;
+  Transform target = 2;
+  // Metres per second.
+  float speed = 3;
+}
+
+enum MoveRejection {
+  MOVE_REJECTION_UNSPECIFIED = 0;
+  MOVE_REJECTION_BLOCKED = 1;
+  MOVE_REJECTION_OFF_FLOOR = 2;
+  MOVE_REJECTION_TOO_FAST = 3;
+}
+
+// Answers a rejected MoveIntent. The visitor is at `transform`.
+message MoveCorrection {
+  uint64 client_seq = 1;
+  Transform transform = 2;
+  MoveRejection reason = 3;
+  // Explicit 64-bit sequence echo of the rejected MoveIntent.
+  uint64 ack_seq = 4;
+}
+
+// Acknowledges an accepted MoveIntent to the acting Origin Adapter.
+message MoveAck {
+  uint64 seq = 1;
+  Transform transform = 2;
+}
+
+message VisitorTransform {
+  Transform transform = 1;
+  float speed = 2;
+  // Explicit 64-bit sequence echo of the accepted MoveIntent.
+  uint64 ack_seq = 3;
+}
+
+message SpatialChat {
+  string text = 1;
+  // Set by the Shared Core; ignored on frames from an Origin Adapter.
+  string sender_origin_galaxy_id = 2;
+  // The receiving Origin Adapter's visits that are in range. Set by the Shared Core.
+  repeated uint64 recipient_visit_ids = 3;
+}
+
+message EmoteAction {
+  // Canonical emote name, e.g. "wave".
+  string emote = 1;
+  // 0 when the emote has no target.
+  uint64 target_visit_id = 2;
+  // The receiving Origin Adapter's visits that are in range. Set by the Shared Core.
+  repeated uint64 recipient_visit_ids = 3;
+}
+
+enum Posture {
+  POSTURE_UNSPECIFIED = 0;
+  POSTURE_STANDING = 1;
+  POSTURE_CROUCHED = 2;
+  POSTURE_PRONE = 3;
+  POSTURE_SITTING = 4;
+  POSTURE_LYING_DOWN = 5;
+}
+
+// Sent when a visitor in range changes posture, and when a visitor comes back into range of one that
+// changed posture in the meantime.
+message PostureChange {
+  Posture posture = 1;
+  // The receiving Origin Adapter's visits that are in range. Set by the Shared Core.
+  repeated uint64 recipient_visit_ids = 2;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Server-Driven UI
+
+enum SuiKind {
+  SUI_KIND_UNSPECIFIED = 0;
+  SUI_KIND_MESSAGE_BOX = 1;
+  SUI_KIND_LIST_BOX = 2;
+  SUI_KIND_INPUT_BOX = 3;
+}
+
+message SuiOpen {
+  // Unique within the visit while the window is open.
+  uint32 sui_id = 1;
+  SuiKind kind = 2;
+  string title = 3;
+  string prompt = 4;
+  // Rows of a SUI_KIND_LIST_BOX.
+  repeated string items = 5;
+  // Character limit of a SUI_KIND_INPUT_BOX. 0 leaves it to the client.
+  uint32 max_input_length = 6;
+  // An empty label hides the button.
+  string ok_label = 7;
+  string cancel_label = 8;
+}
+
+enum SuiButton {
+  SUI_BUTTON_UNSPECIFIED = 0;
+  SUI_BUTTON_OK = 1;
+  SUI_BUTTON_CANCEL = 2;
+}
+
+message SuiResponse {
+  uint32 sui_id = 1;
+  SuiButton button = 2;
+  // Row chosen in a SUI_KIND_LIST_BOX, if any.
+  optional uint32 selected_index = 3;
+  // Text entered in a SUI_KIND_INPUT_BOX.
+  string input_text = 4;
+}
+
+// Sent by the Shared Core to withdraw a window.
+message SuiClose {
+  uint32 sui_id = 1;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Moderation
+
+// Every action is scoped to the moderator's current Shared Space.
+enum ModerationAction {
+  MODERATION_ACTION_UNSPECIFIED = 0;
+  MODERATION_ACTION_MUTE = 1;
+  MODERATION_ACTION_UNMUTE = 2;
+  MODERATION_ACTION_KICK = 3;
+  MODERATION_ACTION_BAN_FROM_SPACE = 4;
+}
+
+// The envelope's visit is the moderator.
+message ModerationCommand {
+  ModerationAction action = 1;
+  uint64 target_visit_id = 2;
+  string reason = 3;
+}
+
+// Ends the envelope's visit. The Origin Adapter returns the player to their Origin Galaxy.
+message VisitorKicked {
+  string reason = 1;
+  // Whether re-entry to this Shared Space is also refused.
+  bool banned_from_space = 2;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Facts for the Origin Galaxy
+
+// Something that happened to the envelope's visitor in the Shared Space. Sent by the Shared Core to
+// the Origin Galaxy of that visitor only, and never the other way.
+//
+// It is a statement and not a request. What it means at home, if anything, is for the Origin
+// Galaxy's own code to decide. An Origin Adapter may ignore it: none is answered, and a Shared Core
+// leaves them out for an adapter that falls behind. So one that is missing says nothing.
+//
+// The module declares each kind of event it sends, with its facts, and the Origin Galaxy lists the
+// kinds it has reviewed. Any other is dropped, by the Shared Core before it is sent and by the
+// Origin Adapter when it arrives. The rules and limits are in crates/sg-proto/src/notification.rs.
+message SpaceNotification {
+  string space_id = 1;
+  string canonical_character_id = 2;
+  // The Capability or Script Module that says so, which gives `name` and `facts` their meaning.
+  string module_id = 3;
+  // What happened, e.g. "round.finished"
+  string name = 4;
+  uint64 occurred_at_unix = 5;
+  // By name, each a decimal number or one of the words declared for it. Never free text.
+  map<string, string> facts = 6;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Extension hook for Capabilities and Script Modules
+
+message ModuleFrame {
+  // e.g. "sg.shared.capability.entertain.v1"
+  string module_id = 1;
+  // Opcode defined by the module.
+  uint32 message_type = 2;
+  // Message defined by the module.
+  bytes payload = 3;
+}
+
+// ---------------------------------------------------------------------------------------------
+// "sg.shared.capability.scene.v1": what the scripts of a Shared Space show, and what visitors do
+// with it
+//
+// Each of these is the `payload` of a ModuleFrame with that `module_id`, in Protobuf on every
+// connection. The value of SceneMessage is its `message_type`.
+//
+// What the Shared Core sends names the visits it is for, all of the receiving Origin Adapter. That
+// includes visits still preparing, except for performances and notices.
+
+enum SceneMessage {
+  SCENE_MESSAGE_UNSPECIFIED = 0;
+  SCENE_MESSAGE_ENTITY_SHOWN = 1;
+  SCENE_MESSAGE_ENTITY_MOVED = 2;
+  SCENE_MESSAGE_ENTITY_REMOVED = 3;
+  SCENE_MESSAGE_PERFORMANCE = 4;
+  SCENE_MESSAGE_NOTICE = 5;
+  // Sent by the Origin Adapter.
+  SCENE_MESSAGE_ENTITY_USED = 6;
+}
+
+message SceneEntityShown {
+  repeated uint64 recipient_visit_ids = 1;
+  // Replaces the entity with the same id, if there is one.
+  SceneEntity entity = 2;
+}
+
+message SceneEntityMoved {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 entity_id = 2;
+  Transform transform = 3;
+  // Metres per second to show the movement at. 0 to be there at once.
+  float speed = 4;
+  // As in SceneEntity.
+  Rotation orientation = 5;
+}
+
+message SceneEntityRemoved {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 entity_id = 2;
+}
+
+// Something that happens once and leaves nothing behind. Several can come together.
+message ScenePerformance {
+  repeated uint64 recipient_visit_ids = 1;
+  // Who performs: an entity, or else a visitor. If neither is set, `sound` plays for the listeners
+  // alone and `effect` at `transform`.
+  uint64 entity_id = 2;
+  uint64 visit_id = 3;
+  Transform transform = 4;
+  // Name of an animation action.
+  string animation = 5;
+  // Path of a sound file.
+  string sound = 6;
+  // Path of a client effect file.
+  string effect = 7;
+  // What the entity says aloud.
+  string speech = 8;
+}
+
+// Text for the recipients that nobody in the scene says.
+message SceneNotice {
+  repeated uint64 recipient_visit_ids = 1;
+  string text = 2;
+}
+
+// The envelope's visitor uses an entity.
+message SceneEntityUsed {
+  uint64 entity_id = 1;
+}
+
+// ---------------------------------------------------------------------------------------------
+// "sg.server.capability.events.v1": what an Origin Galaxy passes on about its visitors
+//
+// The `payload` of a ModuleFrame with that `module_id` and `message_type` 1, sent by the Origin
+// Adapter about the envelope's visitor. A Shared Space that does not use it refuses it, as every
+// one does about a spectator, and one without scripts that listen ignores it.
+
+message GalaxyEvent {
+  // Lowercase words separated by dots, as in "badge.granted". The galaxy decides what it means.
+  string name = 1;
+  // A JSON object, or empty.
+  string data_json = 2;
+}
+
+// ---------------------------------------------------------------------------------------------
+// "sg.server.capability.double_hooks.v1": the abilities and mechanics of a visitor's own galaxy,
+// run for a Shared Space on the visitor's unsaved double
+//
+// Each of these is the `payload` of a ModuleFrame with that `module_id`, in Protobuf on every
+// connection. The value of HookMessage is its `message_type`. Apart from OriginRules, each belongs
+// to the envelope's visit, and none is ever passed on to another Origin Galaxy.
+//
+// The Shared Core gives no command, operation, table or number a meaning: the names are those of
+// the Origin Galaxy. The Origin Galaxy keeps the double unsaved whatever is
+// asked of it (see docs/home-write-guards.md), and offers no operation that changes what it keeps.
+
+enum HookMessage {
+  HOOK_MESSAGE_UNSPECIFIED = 0;
+  // Sent by the Shared Core.
+  HOOK_MESSAGE_ORIGIN_RULES = 1;
+  // Sent by the Origin Adapter.
+  HOOK_MESSAGE_COMMAND_INTENT = 2;
+  // Sent by the Origin Adapter.
+  HOOK_MESSAGE_ORIGIN_TRIGGER = 3;
+  // Sent by the Shared Core.
+  HOOK_MESSAGE_HOOK_VERDICT = 4;
+  // Sent by the Shared Core.
+  HOOK_MESSAGE_ORIGIN_CALL = 5;
+  // Sent by the Shared Core.
+  HOOK_MESSAGE_TABLE_LOOKUP = 6;
+  // Sent by the Origin Adapter.
+  HOOK_MESSAGE_ORIGIN_REPLY = 7;
+}
+
+// Rules that the Origin Galaxy applies by itself, so that a client never shows what a script would
+// take back a moment later. They come right after the visit begins, also while it is preparing.
+message OriginRules {
+  repeated uint64 recipient_visit_ids = 1;
+  // All rules of these visits. Earlier ones no longer hold.
+  repeated OriginRule rules = 2;
+}
+
+// A rule holds for a command that is in `commands` or has one of `command_tags`. If both are
+// empty, it holds for everything the double does.
+message OriginRule {
+  // Names in lowercase. One that ends in "*" stands for every name that begins so.
+  repeated string commands = 1;
+  // Kinds of command as the galaxy sorts them, e.g. "ranged".
+  repeated string command_tags = 2;
+  // The galaxy does not run the command, and does not ask about it.
+  bool block = 3;
+  reserved 4;
+  // The galaxy's own numbers do not float up from it.
+  bool suppress_fly_text = 5;
+  // Changes to numbers that the galaxy's mechanics use.
+  repeated RuleNumber numbers = 6;
+  // Tells the player why it is blocked, if not empty.
+  string notice = 7;
+  // Kinds of outcome that the galaxy holds back, e.g. "damage", which then hurts nobody. Which
+  // there are is the galaxy's to say, and it passes over those it does not know.
+  repeated string suppress = 8;
+}
+
+message RuleNumber {
+  // What the galaxy calls it, e.g. "damage".
+  string name = 1;
+  float number = 2;
+  // `number` is used instead of the galaxy's own. Otherwise its own is multiplied by `number`.
+  bool replaces = 3;
+}
+
+// The visitor wants to run a command. The galaxy holds it back until the HookVerdict, and runs it
+// unchanged if none comes within its own time limit.
+message CommandIntent {
+  // Chosen by the Origin Adapter, unique within the visit and not 0.
+  uint64 hook_id = 1;
+  // In lowercase.
+  string command = 2;
+  repeated string command_tags = 3;
+  // The target, if it is in the Shared Space. At most one of the two is set.
+  uint64 target_visit_id = 4;
+  uint64 target_entity_id = 5;
+  // A JSON object, or empty.
+  string args_json = 6;
+}
+
+// Something happened, or is about to, in the galaxy's own code that runs for the double. Scripts
+// know it as "galaxy/" and the name.
+message OriginTrigger {
+  // Set if the galaxy waits for a HookVerdict. 0 for something that has happened.
+  uint64 hook_id = 1;
+  // Lowercase words separated by dots, as in "combat.damage".
+  string name = 2;
+  // A JSON object, or empty.
+  string data_json = 3;
+}
+
+// Answers a CommandIntent or an OriginTrigger that waits.
+message HookVerdict {
+  uint64 hook_id = 1;
+  // Whether it goes ahead.
+  bool allowed = 2;
+  // What goes ahead, as a JSON object: for a command its `command` and `args`, and for a trigger its
+  // data. Scripts may have changed it. Empty if nothing goes ahead.
+  string data_json = 3;
+}
+
+// Asks the visitor's galaxy to do something with the double. Every call is answered.
+message OriginCall {
+  // Unique within the Shared Core.
+  uint64 call_id = 1;
+  // The Script Module that asks. The galaxy decides what it lets each one do.
+  string module_id = 2;
+  // What the galaxy calls it, e.g. "command.run". An unknown one is answered with an error.
+  string operation = 3;
+  // A JSON object, or empty.
+  string args_json = 4;
+  // The target, if there is one. At most one of the two is set.
+  uint64 target_visit_id = 5;
+  uint64 target_entity_id = 6;
+}
+
+// Reads a row of a table that the visitor's galaxy runs with right now. Every lookup is answered.
+message TableLookup {
+  uint64 call_id = 1;
+  string module_id = 2;
+  // e.g. "datatables/combat/combat_data.iff"
+  string table = 3;
+  string row = 4;
+}
+
+// Answers an OriginCall or a TableLookup.
+message OriginReply {
+  uint64 call_id = 1;
+  bool ok = 2;
+  // Why it did not work. Empty if it did.
+  string error = 3;
+  // A JSON value, or empty.
+  string data_json = 4;
+}
+
+// ---------------------------------------------------------------------------------------------
+// "sg.shared.capability.gameplay_display.v1": what the scripts of a Shared Space show of a game
+//
+// Each of these is the `payload` of a ModuleFrame with that `module_id`, in Protobuf on every
+// connection, sent by the Shared Core. The value of DisplayMessage is its `message_type`. All of it
+// is for the eye: an Origin Galaxy changes nothing because of it, not even on the double.
+//
+// `visit_id` or `entity_id` says who or what it is about. Recipients that are still preparing get
+// attributes and states once they are ready.
+
+enum DisplayMessage {
+  DISPLAY_MESSAGE_UNSPECIFIED = 0;
+  DISPLAY_MESSAGE_ATTRIBUTES_SHOWN = 1;
+  DISPLAY_MESSAGE_STATE_SHOWN = 2;
+  DISPLAY_MESSAGE_FLY_TEXT = 3;
+  DISPLAY_MESSAGE_ACTION_SHOWN = 4;
+}
+
+message AttributesShown {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 visit_id = 2;
+  uint64 entity_id = 3;
+  // Those that change. Others stay as they are.
+  repeated DisplayAttribute attributes = 4;
+}
+
+message DisplayAttribute {
+  // Chosen by the script, e.g. "health" or "shield". An Origin Adapter shows a name that its client
+  // has a bar for on that bar, and any other as well as it can.
+  string name = 1;
+  float current = 2;
+  float maximum = 3;
+  // It is no longer shown.
+  bool removed = 4;
+  // What players read in place of the name where the client has no bar for it. Empty if the script
+  // gave it none.
+  string label = 5;
+}
+
+// A buff or another condition that begins, changes or ends.
+message StateShown {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 visit_id = 2;
+  uint64 entity_id = 3;
+  string name = 4;
+  // False if it ends.
+  bool active = 5;
+  // What a player reads.
+  string label = 6;
+  // Path of a client effect file to show with it, if any.
+  string effect = 7;
+  // How long it still lasts. 0 until the Shared Core ends it.
+  float seconds = 8;
+  // What the recipients' own clients know it by, if it is a buff that they have. The Shared Core sets
+  // these only from the Origin Catalog of the recipients' galaxy, or from an asset pack that they have
+  // if their clients support `sg.client.capability.supplemental_buffs.v1`.
+  uint32 buff_crc = 9;
+  string buff_icon = 10;
+}
+
+// Text that floats up from someone or something.
+message FlyText {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 visit_id = 2;
+  uint64 entity_id = 3;
+  string text = 4;
+  // 0xRRGGBB
+  uint32 color = 5;
+}
+
+// Something that one does, perhaps to another, as it looks: a blow, a cast of a line, a handshake.
+message ActionShown {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 actor_visit_id = 2;
+  uint64 actor_entity_id = 3;
+  // Neither is set if it is aimed at nobody.
+  uint64 target_visit_id = 4;
+  uint64 target_entity_id = 5;
+  // Names of animation actions: what the actor does, and how the target reacts.
+  string animation = 6;
+  string reaction = 7;
+  // Path of a client effect file that travels from the actor to the target.
+  string travel_effect = 8;
+  // Path of a client effect file to show at the target, or at the actor if there is none.
+  string effect = 9;
+}
+
+// ---------------------------------------------------------------------------------------------
+// "sg.shared.capability.flight.v1": ships that turn and move in every direction
+//
+// Each of these is the `payload` of a ModuleFrame with that `module_id`, in Protobuf on every
+// connection. The value of FlightMessage is its `message_type`. A visitor flies if the scene of the
+// Shared Space is made for flight and the visit has the Capability. The visit then sends a
+// FlightIntent wherever it would send a MoveIntent, and gets a FlightCorrection for a
+// MoveCorrection. Galaxies without the Capability get a VisitorTransform about a ship.
+//
+// Positions are metres in the scene's own frame, with x to the right, y up and z ahead of a ship that
+// is not turned. There is no ground and no cell. Nothing here says that a shot hits, or what a hit
+// does: the scripts of the Shared Space do, once for everybody.
+
+enum FlightMessage {
+  FLIGHT_MESSAGE_UNSPECIFIED = 0;
+  // Sent by the Origin Adapter.
+  FLIGHT_MESSAGE_FLIGHT_INTENT = 1;
+  // Sent by the Shared Core.
+  FLIGHT_MESSAGE_FLIGHT_CORRECTION = 2;
+  FLIGHT_MESSAGE_FLIGHT_STATE = 3;
+  // Sent by the Origin Adapter.
+  FLIGHT_MESSAGE_SHOT_INTENT = 4;
+  // Sent by the Shared Core.
+  FLIGHT_MESSAGE_SHOT_SHOWN = 5;
+}
+
+message Vector3 {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+// A quaternion of length 1. Adapters may be off by as much as rounding to 8 bits takes, and the
+// Shared Core passes on an exact one.
+message Rotation {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  float w = 4;
+}
+
+message FlightPose {
+  Vector3 position = 1;
+  // Turns the axes of the ship into those of the scene. Required.
+  Rotation rotation = 2;
+  // Metres per second, in the frame of the scene. A ship can drift another way than it points.
+  Vector3 velocity = 3;
+  // How far the throttle is open, from -1 for full reverse to 1.
+  float throttle = 4;
+}
+
+// What a ship looks like.
+message ShipLook {
+  // Path of an object template of the client.
+  string template_path = 1;
+  // The asset pack that it is from. Clients without it show a ship of their own.
+  string asset_pack_id = 2;
+  // What is painted on it, if anything.
+  string name = 3;
+}
+
+// Where the envelope's visitor flies.
+message FlightIntent {
+  // Chosen by the Origin Adapter and returned in any FlightCorrection.
+  uint64 client_seq = 1;
+  // That of the last FlightCorrection that the ship has been put to, or 0. The Shared Core drops an
+  // intent from before the last one without an answer.
+  uint32 placement = 2;
+  FlightPose pose = 3;
+  // With the first intent and whenever it changes. Since the Shared Core takes nothing from an intent
+  // that it drops or refuses, also with the first one after a FlightCorrection or an ErrorResponse. To
+  // say it again changes nothing.
+  ShipLook ship = 4;
+}
+
+// Puts the envelope's visitor somewhere: back, since an intent was refused, or wherever the Shared
+// Space wants the ship.
+message FlightCorrection {
+  // That of the refused intent, or 0.
+  uint64 client_seq = 1;
+  // Counts up with every correction of a visit.
+  uint32 placement = 2;
+  FlightPose pose = 3;
+  // Unspecified if nothing was refused.
+  MoveRejection reason = 4;
+}
+
+// How another visitor's ship flies.
+message FlightState {
+  repeated uint64 recipient_visit_ids = 1;
+  uint64 visit_id = 2;
+  FlightPose pose = 3;
+  // Set when the recipients see the ship for the first time, and when it changes.
+  ShipLook ship = 4;
+  // The ship is suddenly here, and did not fly.
+  bool jumped = 5;
+}
+
+// The envelope's visitor fired something: a cannon, a missile, a flare. It is only a report. A
+// galaxy sends it for its own visitors alone, never for what it sees others do, and the Shared Core
+// takes each `shot_seq` once.
+message ShotIntent {
+  // Counts up within the visit, from 1.
+  uint64 shot_seq = 1;
+  // What the visitor's galaxy calls the weapon. Lowercase, as in "blaster.light".
+  string weapon = 2;
+  // Which of the ship's weapons it is, for clients that show where a shot leaves.
+  uint32 mount = 3;
+  Vector3 origin = 4;
+  // Where it goes, of any length but 0.
+  Vector3 direction = 5;
+  // What the pilot has targeted, if it is in the Shared Space. At most one of the two is set.
+  uint64 target_visit_id = 6;
+  uint64 target_entity_id = 7;
+  // Anything else that the galaxy says about the shot, as a JSON object, or empty.
+  string data_json = 8;
+}
+
+// A shot of a ship or an entity, as it looks.
+message ShotShown {
+  repeated uint64 recipient_visit_ids = 1;
+  // Who fired. One of the two is set.
+  uint64 visit_id = 2;
+  uint64 entity_id = 3;
+  string weapon = 4;
+  uint32 mount = 5;
+  Vector3 origin = 6;
+  // Of length 1.
+  Vector3 direction = 7;
+  uint64 target_visit_id = 8;
+  uint64 target_entity_id = 9;
+}

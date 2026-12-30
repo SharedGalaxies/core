@@ -1,0 +1,77 @@
+# A piece of space with a station, a loose field of asteroids and a course of beacons. Nothing in it is
+# about combat: which rules apply is up to the modules and scripts that a Space adds.
+scene = "sector"
+files = ["client"]                       # folders with client files, relative to this file
+pack = "sg.shared.assets.classic_base.v1"
+
+[world]
+terrain = "terrain/space_light1.trn"
+
+[flight]
+speed = 200                              # the fastest that any ship flies, in metres per second
+radius = 4000                            # how far from the middle ships can go
+clearance = 10
+
+[[object]]
+id = "station"
+template = "object/static/space/spacestation/shared_neutral_spacestation_01.iff"
+name = "Waypoint Station"
+at = [0, -600, 2200]
+solid = { sphere = 350 }
+
+[[object]]
+id = "rock_north"
+template = "object/static/space/asteroid/shared_asteroid_iron_large_01.iff"
+at = [250, 60, 700]
+yaw = 40
+pitch = 15
+roll = 80
+solid = { sphere = 60 }
+
+[[object]]
+id = "rock_south"
+template = "object/static/space/asteroid/shared_asteroid_ice_large_01.iff"
+at = [-350, -90, -600]
+yaw = 200
+pitch = -30
+roll = 10
+solid = { sphere = 60 }
+
+[[object]]
+id = "rock_low"
+template = "object/static/space/asteroid/shared_asteroid_iron_medium_01.iff"
+at = [80, -260, 150]
+yaw = 120
+roll = -45
+solid = { sphere = 35 }
+
+[[object]]
+id = "ring1"
+template = "object/static/space/beacon/shared_hyperspace_route_beacon_01.iff"
+name = "Beacon 1"
+at = [0, 0, 900]
+data = { radius = 80 }
+
+[[object]]
+id = "ring2"
+template = "object/static/space/beacon/shared_hyperspace_route_beacon_01.iff"
+name = "Beacon 2"
+at = [800, 350, 600]
+data = { radius = 80 }
+
+[[object]]
+id = "ring3"
+template = "object/static/space/beacon/shared_hyperspace_route_beacon_01.iff"
+name = "Beacon 3"
+at = [700, -300, -500]
+data = { radius = 80 }
+
+[[object]]
+id = "ring4"
+template = "object/static/space/beacon/shared_hyperspace_route_beacon_01.iff"
+name = "Beacon 4"
+at = [-500, 200, -200]
+data = { radius = 80 }
+
+[[spawn]]
+at = [0, 0, -300]

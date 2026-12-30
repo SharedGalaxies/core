@@ -1,0 +1,9 @@
+# A ring where two visitors at a time can fight. What fighting means is left to other modules, which
+# offer their rules with `require("sg.server.script.duel_arena.v1").offer{ ... }`.
+id = "sg.server.script.duel_arena.v1"
+main = "duel.luau"
+decides = ["visitor.command"]
+
+[[attach]]
+script = "arena.luau"
+to = "space"

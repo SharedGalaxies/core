@@ -1,0 +1,8 @@
+# Everyone fights with the abilities of their own character. The modules of the galaxies know how
+# those work at home, and this one is what they have in common.
+id = "sg.server.script.native_duel.v1"
+uses_optional = ["restoration.server.script.combat.v1", "core3.server.script.combat.v1"]
+
+[[attach]]
+script = "duel.luau"
+to = "space"

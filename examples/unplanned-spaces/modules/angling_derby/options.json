@@ -1,0 +1,7 @@
+{
+  "derby_name": "Pond derby",
+  "gather_seconds": 20,
+  "heat_seconds": 300,
+  "bite_seconds": 8,
+  "reel_seconds": 12
+}

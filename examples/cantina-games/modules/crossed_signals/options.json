@@ -1,0 +1,8 @@
+{
+  "notes": 5,
+  "mistakes": 3,
+  "informer": true,
+  "gather_seconds": 20,
+  "tune_seconds": 180,
+  "vote_seconds": 30
+}
